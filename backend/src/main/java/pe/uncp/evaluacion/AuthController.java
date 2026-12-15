@@ -16,10 +16,12 @@ import org.springframework.web.bind.annotation.*;
 public class AuthController {
     private final UsuarioRepository usuarios;
     private final PasswordEncoder encoder;
+    private final JwtService jwtService;
 
-    public AuthController(UsuarioRepository usuarios, PasswordEncoder encoder) {
+    public AuthController(UsuarioRepository usuarios, PasswordEncoder encoder, JwtService jwtService) {
         this.usuarios = usuarios;
         this.encoder = encoder;
+        this.jwtService = jwtService;
     }
 
     public record Credenciales(
@@ -40,5 +42,20 @@ public class AuthController {
             return ResponseEntity.status(409).body(Map.of("mensaje", "El usuario ya existe"));
         }
         return ResponseEntity.status(201).body(Map.of("mensaje", "Usuario registrado"));
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<Map<String, String>> iniciarSesion(@Valid @RequestBody Credenciales datos) {
+        String nombre = datos.username().toLowerCase(Locale.ROOT);
+        var usuario = usuarios.findByUsername(nombre).orElse(null);
+
+        if (usuario == null || !encoder.matches(datos.password(), usuario.getPasswordHash())) {
+            return ResponseEntity.status(401).body(Map.of("mensaje", "Credenciales invalidas"));
+        }
+
+        return ResponseEntity.ok(Map.of(
+            "mensaje", "Autenticacion correcta",
+            "token", jwtService.generarToken(nombre)
+        ));
     }
 }
