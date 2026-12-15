@@ -57,4 +57,20 @@ public class Estudiante {
     public String getApellidos() { return apellidos; }
     public String getCorreoElectronico() { return correoElectronico; }
     public String getCarreraProfesional() { return carreraProfesional; }
+
+    public void actualizar(
+        String codigo,
+        String dni,
+        String nombres,
+        String apellidos,
+        String correoElectronico,
+        String carreraProfesional
+    ) {
+        this.codigo = codigo;
+        this.dni = dni;
+        this.nombres = nombres;
+        this.apellidos = apellidos;
+        this.correoElectronico = correoElectronico;
+        this.carreraProfesional = carreraProfesional;
+    }
 }
