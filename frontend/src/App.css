@@ -1,0 +1,158 @@
+.app-shell {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #eef4ff 0%, #f8fafc 55%, #e8efff 100%);
+}
+
+.topbar {
+  min-height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 12px clamp(20px, 5vw, 64px);
+  background: rgba(255, 255, 255, 0.92);
+  border-bottom: 1px solid #dde5f1;
+}
+
+.brand,
+.nav-actions button {
+  border: 0;
+  background: transparent;
+  color: #405071;
+}
+
+.brand {
+  font-weight: 800;
+  color: #1d4ed8;
+}
+
+.nav-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.nav-actions button {
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-weight: 700;
+}
+
+.nav-actions button.active {
+  color: #fff;
+  background: #1d4ed8;
+}
+
+.content {
+  min-height: calc(100vh - 72px);
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 16px;
+  padding: 40px 20px;
+}
+
+.card {
+  width: min(720px, 100%);
+  padding: clamp(24px, 5vw, 48px);
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  box-shadow: 0 20px 50px rgba(30, 64, 175, 0.12);
+}
+
+.login-card {
+  width: min(520px, 100%);
+}
+
+.eyebrow {
+  color: #2563eb;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.card h1 {
+  margin: 8px 0;
+  font-size: clamp(28px, 5vw, 42px);
+  color: #172033;
+}
+
+.card p {
+  margin: 0 0 24px;
+  color: #64748b;
+}
+
+.card form,
+.card label {
+  display: grid;
+  gap: 8px;
+}
+
+.card form {
+  gap: 18px;
+}
+
+.card label {
+  color: #334155;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.card input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  color: #172033;
+  background: #fff;
+  outline: none;
+}
+
+.card input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.primary {
+  min-height: 46px;
+  border: 0;
+  border-radius: 8px;
+  color: #fff;
+  background: #1d4ed8;
+  font-weight: 800;
+}
+
+.status {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  color: #166534;
+  background: #dcfce7;
+  font-weight: 700;
+}
+
+@media (max-width: 680px) {
+  .topbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .nav-actions {
+    width: 100%;
+  }
+
+  .nav-actions button {
+    flex: 1;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+}
