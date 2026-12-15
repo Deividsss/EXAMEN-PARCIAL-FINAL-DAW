@@ -1,9 +1,12 @@
 import { useState } from 'react'
+import { api } from './api'
 import './App.css'
 
 function App() {
   const [view, setView] = useState('login')
   const [message, setMessage] = useState('')
+  const [credentials, setCredentials] = useState({ username: '', password: '' })
+  const [token, setToken] = useState(() => localStorage.getItem('jwtToken'))
   const emptyStudent = {
     codigo: '',
     dni: '',
@@ -16,9 +19,31 @@ function App() {
   const [studentForm, setStudentForm] = useState(emptyStudent)
   const [editingId, setEditingId] = useState(null)
 
-  const handleLogin = (event) => {
+  const handleLogin = async (event) => {
     event.preventDefault()
-    setMessage('Formulario de inicio de sesion listo')
+    try {
+      const response = await api.post('/login', credentials)
+      localStorage.setItem('jwtToken', response.data.token)
+      setToken(response.data.token)
+      setCredentials({ username: '', password: '' })
+      setMessage('Sesion iniciada correctamente')
+      setView('list')
+    } catch (error) {
+      const mensaje = error.response?.data?.mensaje || 'No se pudo iniciar sesion'
+      setMessage(mensaje)
+    }
+  }
+
+  const handleCredentialsChange = (event) => {
+    const { name, value } = event.target
+    setCredentials((current) => ({ ...current, [name]: value }))
+  }
+
+  const logout = () => {
+    localStorage.removeItem('jwtToken')
+    setToken(null)
+    setView('login')
+    setMessage('Sesion cerrada')
   }
 
   const handleStudentSubmit = (event) => {
@@ -84,6 +109,11 @@ function App() {
           <button type="button" className={view === 'list' ? 'active' : ''} onClick={() => setView('list')}>
             Estudiantes
           </button>
+          {token && (
+            <button type="button" onClick={logout}>
+              Cerrar sesion
+            </button>
+          )}
         </div>
       </nav>
 
@@ -98,11 +128,11 @@ function App() {
             <form onSubmit={handleLogin}>
               <label>
                 Usuario
-                <input name="username" type="text" minLength="3" maxLength="50" required placeholder="usuario" />
+                <input name="username" value={credentials.username} onChange={handleCredentialsChange} type="text" minLength="3" maxLength="50" required placeholder="usuario" />
               </label>
               <label>
                 Contrasena
-                <input name="password" type="password" minLength="8" maxLength="72" required placeholder="********" />
+                <input name="password" value={credentials.password} onChange={handleCredentialsChange} type="password" minLength="8" maxLength="72" required placeholder="********" />
               </label>
               <button className="primary" type="submit">Iniciar sesion</button>
             </form>
