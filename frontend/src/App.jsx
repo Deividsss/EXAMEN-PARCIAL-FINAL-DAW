@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { api } from './api'
 import './App.css'
 
@@ -18,6 +18,26 @@ function App() {
   const [students, setStudents] = useState([])
   const [studentForm, setStudentForm] = useState(emptyStudent)
   const [editingId, setEditingId] = useState(null)
+  const [loadingStudents, setLoadingStudents] = useState(false)
+
+  const cargarEstudiantes = async () => {
+    setLoadingStudents(true)
+    try {
+      const response = await api.get('/students')
+      setStudents(response.data)
+    } catch (error) {
+      const mensaje = error.response?.data?.mensaje || 'No se pudieron cargar los estudiantes'
+      setMessage(mensaje)
+    } finally {
+      setLoadingStudents(false)
+    }
+  }
+
+  useEffect(() => {
+    if (token && view === 'list') {
+      cargarEstudiantes()
+    }
+  }, [token, view])
 
   const handleLogin = async (event) => {
     event.preventDefault()
@@ -28,6 +48,7 @@ function App() {
       setCredentials({ username: '', password: '' })
       setMessage('Sesion iniciada correctamente')
       setView('list')
+      await cargarEstudiantes()
     } catch (error) {
       const mensaje = error.response?.data?.mensaje || 'No se pudo iniciar sesion'
       setMessage(mensaje)
@@ -46,24 +67,24 @@ function App() {
     setMessage('Sesion cerrada')
   }
 
-  const handleStudentSubmit = (event) => {
+  const handleStudentSubmit = async (event) => {
     event.preventDefault()
-    if (editingId !== null) {
-      setStudents((current) =>
-        current.map((student) =>
-          student.id === editingId ? { ...student, ...studentForm } : student
-        )
-      )
-      setMessage('Estudiante actualizado')
-      setEditingId(null)
-    } else {
-      setStudents((current) => [
-        ...current,
-        { id: Date.now(), ...studentForm },
-      ])
-      setMessage('Estudiante registrado')
+    try {
+      if (editingId !== null) {
+        await api.put(`/students/${editingId}`, studentForm)
+        setMessage('Estudiante actualizado')
+        setEditingId(null)
+      } else {
+        await api.post('/students', studentForm)
+        setMessage('Estudiante registrado')
+      }
+      setStudentForm(emptyStudent)
+      await cargarEstudiantes()
+      setView('list')
+    } catch (error) {
+      const mensaje = error.response?.data?.mensaje || 'No se pudo guardar el estudiante'
+      setMessage(mensaje)
     }
-    setStudentForm(emptyStudent)
   }
 
   const handleFormChange = (event) => {
@@ -84,12 +105,18 @@ function App() {
     setView('student')
   }
 
-  const deleteStudent = (id) => {
-    setStudents((current) => current.filter((student) => student.id !== id))
-    setMessage('Estudiante eliminado')
-    if (editingId === id) {
-      setEditingId(null)
-      setStudentForm(emptyStudent)
+  const deleteStudent = async (id) => {
+    try {
+      await api.delete(`/students/${id}`)
+      setMessage('Estudiante eliminado')
+      if (editingId === id) {
+        setEditingId(null)
+        setStudentForm(emptyStudent)
+      }
+      await cargarEstudiantes()
+    } catch (error) {
+      const mensaje = error.response?.data?.mensaje || 'No se pudo eliminar el estudiante'
+      setMessage(mensaje)
     }
   }
 
