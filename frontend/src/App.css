@@ -129,6 +129,88 @@
   font-weight: 800;
 }
 
+.primary.compact {
+  min-height: 40px;
+  padding: 8px 18px;
+}
+
+.secondary {
+  min-height: 46px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  color: #334155;
+  background: #fff;
+  font-weight: 800;
+}
+
+.form-actions,
+.row-actions,
+.table-heading {
+  display: flex;
+  gap: 10px;
+}
+
+.form-actions {
+  justify-content: flex-end;
+}
+
+.table-card {
+  width: min(1120px, 100%);
+}
+
+.table-heading {
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.table-wrapper {
+  overflow-x: auto;
+}
+
+.table-wrapper table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.table-wrapper th,
+.table-wrapper td {
+  padding: 12px;
+  border-bottom: 1px solid #e2e8f0;
+  white-space: nowrap;
+}
+
+.table-wrapper th {
+  color: #475569;
+  background: #f8fafc;
+  font-size: 13px;
+  text-transform: uppercase;
+}
+
+.row-actions button {
+  border: 0;
+  border-radius: 6px;
+  padding: 7px 10px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.row-actions .edit {
+  color: #1d4ed8;
+  background: #dbeafe;
+}
+
+.row-actions .delete {
+  color: #b91c1c;
+  background: #fee2e2;
+}
+
+.empty {
+  text-align: center;
+  color: #64748b;
+}
+
 .status {
   margin: 0;
   padding: 10px 14px;

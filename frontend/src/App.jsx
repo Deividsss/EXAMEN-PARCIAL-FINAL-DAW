@@ -4,6 +4,17 @@ import './App.css'
 function App() {
   const [view, setView] = useState('login')
   const [message, setMessage] = useState('')
+  const emptyStudent = {
+    codigo: '',
+    dni: '',
+    nombres: '',
+    apellidos: '',
+    correoElectronico: '',
+    carreraProfesional: '',
+  }
+  const [students, setStudents] = useState([])
+  const [studentForm, setStudentForm] = useState(emptyStudent)
+  const [editingId, setEditingId] = useState(null)
 
   const handleLogin = (event) => {
     event.preventDefault()
@@ -12,7 +23,49 @@ function App() {
 
   const handleStudentSubmit = (event) => {
     event.preventDefault()
-    setMessage('Estudiante registrado en el formulario')
+    if (editingId !== null) {
+      setStudents((current) =>
+        current.map((student) =>
+          student.id === editingId ? { ...student, ...studentForm } : student
+        )
+      )
+      setMessage('Estudiante actualizado')
+      setEditingId(null)
+    } else {
+      setStudents((current) => [
+        ...current,
+        { id: Date.now(), ...studentForm },
+      ])
+      setMessage('Estudiante registrado')
+    }
+    setStudentForm(emptyStudent)
+  }
+
+  const handleFormChange = (event) => {
+    const { name, value } = event.target
+    setStudentForm((current) => ({ ...current, [name]: value }))
+  }
+
+  const editStudent = (student) => {
+    setStudentForm({
+      codigo: student.codigo,
+      dni: student.dni,
+      nombres: student.nombres,
+      apellidos: student.apellidos,
+      correoElectronico: student.correoElectronico,
+      carreraProfesional: student.carreraProfesional,
+    })
+    setEditingId(student.id)
+    setView('student')
+  }
+
+  const deleteStudent = (id) => {
+    setStudents((current) => current.filter((student) => student.id !== id))
+    setMessage('Estudiante eliminado')
+    if (editingId === id) {
+      setEditingId(null)
+      setStudentForm(emptyStudent)
+    }
   }
 
   return (
@@ -27,6 +80,9 @@ function App() {
           </button>
           <button type="button" className={view === 'student' ? 'active' : ''} onClick={() => setView('student')}>
             Registrar estudiante
+          </button>
+          <button type="button" className={view === 'list' ? 'active' : ''} onClick={() => setView('list')}>
+            Estudiantes
           </button>
         </div>
       </nav>
@@ -51,7 +107,7 @@ function App() {
               <button className="primary" type="submit">Iniciar sesion</button>
             </form>
           </div>
-        ) : (
+        ) : view === 'student' ? (
           <div className="card student-card">
             <div>
               <span className="eyebrow">Matricula</span>
@@ -60,15 +116,76 @@ function App() {
             </div>
             <form onSubmit={handleStudentSubmit}>
               <div className="form-grid">
-                <label>Codigo<input name="codigo" type="text" maxLength="20" required /></label>
-                <label>DNI<input name="dni" type="text" pattern="[0-9]{8}" maxLength="8" required /></label>
-                <label>Nombres<input name="nombres" type="text" maxLength="100" required /></label>
-                <label>Apellidos<input name="apellidos" type="text" maxLength="100" required /></label>
-                <label>Correo electronico<input name="correoElectronico" type="email" maxLength="150" required /></label>
-                <label>Carrera profesional<input name="carreraProfesional" type="text" maxLength="100" required /></label>
+                <label>Codigo<input name="codigo" value={studentForm.codigo} onChange={handleFormChange} type="text" maxLength="20" required /></label>
+                <label>DNI<input name="dni" value={studentForm.dni} onChange={handleFormChange} type="text" pattern="[0-9]{8}" maxLength="8" required /></label>
+                <label>Nombres<input name="nombres" value={studentForm.nombres} onChange={handleFormChange} type="text" maxLength="100" required /></label>
+                <label>Apellidos<input name="apellidos" value={studentForm.apellidos} onChange={handleFormChange} type="text" maxLength="100" required /></label>
+                <label>Correo electronico<input name="correoElectronico" value={studentForm.correoElectronico} onChange={handleFormChange} type="email" maxLength="150" required /></label>
+                <label>Carrera profesional<input name="carreraProfesional" value={studentForm.carreraProfesional} onChange={handleFormChange} type="text" maxLength="100" required /></label>
               </div>
-              <button className="primary" type="submit">Guardar estudiante</button>
+              <div className="form-actions">
+                {editingId !== null && (
+                  <button type="button" className="secondary" onClick={() => {
+                    setEditingId(null)
+                    setStudentForm(emptyStudent)
+                  }}>
+                    Cancelar
+                  </button>
+                )}
+                <button className="primary" type="submit">
+                  {editingId !== null ? 'Actualizar estudiante' : 'Guardar estudiante'}
+                </button>
+              </div>
             </form>
+          </div>
+        ) : (
+          <div className="card table-card">
+            <div className="table-heading">
+              <div>
+                <span className="eyebrow">Listado</span>
+                <h1>Estudiantes registrados</h1>
+              </div>
+              <button type="button" className="primary compact" onClick={() => setView('student')}>
+                Nuevo
+              </button>
+            </div>
+            <div className="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Codigo</th>
+                    <th>DNI</th>
+                    <th>Nombres</th>
+                    <th>Apellidos</th>
+                    <th>Correo</th>
+                    <th>Carrera</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {students.length === 0 ? (
+                    <tr>
+                      <td colSpan="7" className="empty">No hay estudiantes registrados</td>
+                    </tr>
+                  ) : students.map((student) => (
+                    <tr key={student.id}>
+                      <td>{student.codigo}</td>
+                      <td>{student.dni}</td>
+                      <td>{student.nombres}</td>
+                      <td>{student.apellidos}</td>
+                      <td>{student.correoElectronico}</td>
+                      <td>{student.carreraProfesional}</td>
+                      <td>
+                        <div className="row-actions">
+                          <button type="button" className="edit" onClick={() => editStudent(student)}>Editar</button>
+                          <button type="button" className="delete" onClick={() => deleteStudent(student.id)}>Eliminar</button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
         {message && <p className="status" role="status">{message}</p>}
